@@ -1,0 +1,19 @@
+.gitignore
+  s_bd33338106e152::t_8e21089f083ccc 7-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "29168941b6718d899acd6f3150a1450b1db7f260",
+  "prompts": {},
+  "sessions": {
+    "s_bd33338106e152": {
+      "agent_id": {
+        "tool": "zcode",
+        "id": "sess_002816ce-42bd-4771-ab80-e8eb2c43d96d",
+        "model": "account:bigmodel-individual-coding-plan/GLM-5.3-Flash"
+      },
+      "human_author": "张威威(005819) <zhangweiwei@fcbox.com>"
+    }
+  }
+}
