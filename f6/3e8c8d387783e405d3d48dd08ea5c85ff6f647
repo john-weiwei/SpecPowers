@@ -1,0 +1,52 @@
+tests/test_manifest_consistency.py
+  s_4aa3ffde481fb8::t_4d676837c98d3f 31-33
+  s_4aa3ffde481fb8::t_c30bddc22e93d1 271-283
+README.md
+  s_4aa3ffde481fb8::t_a1bfad11dfa6a7 14
+  s_4aa3ffde481fb8::t_6292fa82932f19 350
+  s_4aa3ffde481fb8::t_b2b99c27fdc0ef 7,69,74,344,348
+  s_4aa3ffde481fb8::t_847100fd27f783 359
+plugins/specpowers/.claude-plugin/plugin.json
+  s_4aa3ffde481fb8::t_206f8e5811324a 3,36
+.claude-plugin/marketplace.json
+  s_4aa3ffde481fb8::t_206f8e5811324a 13
+.codebuddy-plugin/marketplace.json
+  s_4aa3ffde481fb8::t_206f8e5811324a 16
+plugins/specpowers/.codex-plugin/plugin.json
+  s_4aa3ffde481fb8::t_206f8e5811324a 3
+docs/GETTING-STARTED.md
+  s_4aa3ffde481fb8::t_b2b99c27fdc0ef 10,51,56,156,160
+  s_4aa3ffde481fb8::t_4f1eaaadbccfa9 70-73
+  s_4aa3ffde481fb8::t_a1bfad11dfa6a7 387
+plugins/specpowers/.codebuddy-plugin/plugin.json
+  s_4aa3ffde481fb8::t_206f8e5811324a 3
+plugins/specpowers/.zcode-plugin/plugin.json
+  s_4aa3ffde481fb8::t_206f8e5811324a 3
+plugins/specpowers/plugin.json
+  s_4aa3ffde481fb8::t_206f8e5811324a 4
+plugins/specpowers/scripts/specpowers_cli/__init__.py
+  s_4aa3ffde481fb8::t_206f8e5811324a 3
+plugins/specpowers/skills/specpowers/SKILL.md
+  s_4aa3ffde481fb8::t_206f8e5811324a 4
+  s_4aa3ffde481fb8::t_9aef628878edc6 10
+pyproject.toml
+  s_4aa3ffde481fb8::t_206f8e5811324a 3
+marketplace.json
+  s_4aa3ffde481fb8::t_206f8e5811324a 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f63e8c8d387783e405d3d48dd08ea5c85ff6f647",
+  "prompts": {},
+  "sessions": {
+    "s_4aa3ffde481fb8": {
+      "agent_id": {
+        "tool": "zcode",
+        "id": "sess_f188bf8d-abbe-4731-9db3-125101614c2c",
+        "model": "account:bigmodel-individual-coding-plan/GLM-5.3-Flash"
+      },
+      "human_author": "张威威(005819) <zhangweiwei@fcbox.com>"
+    }
+  }
+}
