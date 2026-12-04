@@ -1,12 +1,13 @@
 ---
 name: specpowers
 description: 桥接编排插件 — 在 OpenSpec + superpowers 之上叠加结构一致性门禁与实时卡转人工，五阶段流水线（init→explore→propose→apply→archive）+ 无人值守模式 + 优化模式
-version: 3.1.0
+version: 3.1.1
 ---
 
 # SpecPowers 桥接插件
 
 > **定位**：薄桥接层（Facade + Adapter + Dispatcher），不重写任何框架引擎。只复用 OpenSpec + superpowers 原生能力，补上两条它们都没有的硬约束：**结构一致性门禁**、**实时卡转人工**。
+> **v3.1.1 Claude Code 清单修复**：宿主清单 `.claude-plugin/plugin.json` 删除 `hooks` 字段（`hooks/hooks.json` 为默认自动发现的标准路径，重复声明加载时报 Duplicate hooks file detected）、`skills` 路径补 `./` 前缀（Claude Code 严格校验要求，缺前缀拒绝安装）——仅影响 Claude Code 插件分发，功能无变化。
 > **v3.0.0 状态机推导化**：`state.json` 退役——活跃权威 = `openspec/changes/` 目录扫描，阶段 = `derive_stage` 工件形态判定（explore/propose/apply/fast），轮次由 design-round-N.md 与 tasks.md「## Round N」小节推导，前台 = meta `last_touched` 最大者；需求级登记（design_doc/mode/execution_mode/last_touched/created_at）落 change 目录 `.specpowers-meta.json`，项目级 fallback_count/last_archive_ref 落 `.specpowers/runtime.json`；旧项目首次执行任一命令自动迁移（meta 齐全化 + runtime.json + 原文件改名 `state.json.bak` 留底）。`facade iterate` 删除——人工模式重入 `/specpowers-propose` 或 `/specpowers-explore` 即由目录推导自动识别为迭代轮，无需命令确认开轮；入口校验改为工件形态判定（详见下方「工件推导」小节）；`facade reset` 重定义为删除目标需求 change 目录与 auto 基线（非 CI 必须 `--force` 确认）；fast 与 explore 收口即建 change 目录（meta 自包含登记）。
 > **v2.0.0 阶段重命名**：constitution→init、brainstorm→explore、build→apply；specify+plan 合并为 **propose**（一站式三件套，存储路径不变）。旧项目自动惰性迁移。
 > **v2.12 工件对账与状态重建**：需求级事实状态以 `openspec/changes/` 工件为权威信源（v3.0 起成为唯一权威，见上方 v3.0.0 说明与下方「工件推导」小节）。

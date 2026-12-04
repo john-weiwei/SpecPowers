@@ -28,6 +28,9 @@
       WorkBuddy 官方变量为 ${CODEBUDDY_PLUGIN_ROOT}，兼容性实测前不启用）
   - Codex 宿主清单注册 hooks（Codex 已支持插件 hooks，与 Claude 同一事件 schema，
     hook 命令收到兼容的 ${CLAUDE_PLUGIN_ROOT} 变量；需用户信任审核后运行）
+  - Claude 宿主清单不注册 hooks、skills 必须以 ./ 开头（v3.1.1 实测：Claude Code
+    严格校验要求 manifest 路径以 ./ 前缀开头，缺前缀直接拒绝安装；且 hooks/hooks.json
+    是默认自动发现的标准路径，manifest 再声明一次会报 Duplicate hooks file detected）
 
 图标策略（v2.2.0 起）：
   - ZCode 市场页图标读市场条目 icon（绝对 URL，官方市场同款做法）——
@@ -262,6 +265,19 @@ def test_codex_plugin_has_hooks():
     assert manifest.get("hooks") == "./hooks/hooks.json", (
         "Codex 清单应注册 hooks（./hooks/hooks.json）——Codex 兼容 ${CLAUDE_PLUGIN_ROOT}，"
         "未信任时自动跳过，注册无副作用"
+    )
+
+
+def test_claude_plugin_manifest_strict_paths():
+    """Claude 宿主清单严格校验：skills 路径必须 ./ 开头，且不得注册 hooks（防回潮）。"""
+    manifest = _load_json("plugins/specpowers/.claude-plugin/plugin.json")
+    skills = manifest.get("skills")
+    assert isinstance(skills, str) and skills.startswith("./"), (
+        "Claude 清单 skills 路径必须以 ./ 开头——缺前缀会被 Claude Code 严格校验拒绝安装"
+    )
+    assert "hooks" not in manifest, (
+        "Claude 清单不得注册 hooks——hooks/hooks.json 是默认自动发现的标准路径，"
+        "manifest 再声明一次会在加载时报 Duplicate hooks file detected"
     )
 
 
