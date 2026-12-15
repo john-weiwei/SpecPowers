@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" check-deps",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/check-deps\"",
             "async": false
           }
         ]
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" session-sticky",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/session-sticky\"",
             "async": false
           }
         ]

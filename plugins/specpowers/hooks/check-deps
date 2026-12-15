@@ -118,14 +118,21 @@ resume_msg=""
 probe_cli="$plugin_root/scripts/specpowers_cli/bin/specpowers"
 if [ -n "$plugin_root" ] && [ -f "$probe_cli" ]; then
     # 项目根：hook 工作目录向上找 .git（目录或 worktree 文件均认）；非项目目录跳过
-    probe_dir="$PWD"
+    # pwd -P + 收敛保护：$PWD 可能被宿主调用链写成 Windows 风格（如经 .cmd → cmd.exe
+    # 一跳导出 E:/x/...），GNU dirname 对 "E:" 返回自身永不收敛到 "/"，非 git 目录下
+    # 上溯死循环直至宿主 60s 超时阻断；pwd -P 恒为 POSIX 风格，dirname 不动时 break 兜底
+    probe_dir="$(pwd -P)"
     project_root=""
     while [ -n "$probe_dir" ] && [ "$probe_dir" != "/" ]; do
         if [ -e "$probe_dir/.git" ]; then
             project_root="$probe_dir"
             break
         fi
-        probe_dir="$(dirname "$probe_dir")"
+        probe_next="$(dirname "$probe_dir")"
+        if [ "$probe_next" = "$probe_dir" ]; then
+            break
+        fi
+        probe_dir="$probe_next"
     done
     if [ -n "$project_root" ]; then
         # bin 包装自带 PYTHONPATH 兜底与 PYTHONUTF8=1；失败/空输出均静默

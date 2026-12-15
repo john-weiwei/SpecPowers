@@ -677,6 +677,49 @@ def test_hooks_register_user_prompt_submit():
     )
 
 
+def test_hooks_windows_pwd_loop_hardening():
+    """v3.1.2 Windows 死循环防回潮：.git 上溯必须 pwd -P + dirname 收敛保护 + bash 直调。
+
+    根因：宿主经 .cmd → cmd.exe 一跳会把 $PWD 写成 Windows 风格（E:/x/...），
+    GNU dirname 对 "E:" 返回自身永不收敛到 "/"，非 git 目录下上溯死循环直至宿主
+    60s 超时阻断 UserPromptSubmit/SessionStart。
+    """
+    for script in ("session-sticky", "check-deps"):
+        content = (PLUGIN_ROOT / "hooks" / script).read_text(encoding="utf-8")
+        assert 'probe_dir="$(pwd -P)"' in content, (
+            f"hooks/{script} 未用 pwd -P 取探测起点——$PWD 可能是 Windows 风格"
+            "（宿主 .cmd 一跳导出），GNU dirname 对盘根不收敛导致死循环（v3.1.2）"
+        )
+        assert 'probe_dir="$PWD"' not in content, (
+            f"hooks/{script} 回潮为 probe_dir=$PWD 起点——Windows 风格 $PWD 触发"
+            " dirname 死循环（v3.1.2）"
+        )
+        assert 'probe_next="$(dirname "$probe_dir")"' in content, (
+            f"hooks/{script} 缺 dirname 收敛保护——dirname 不动时（盘根/异常路径）"
+            "必须 break 兜底（v3.1.2）"
+        )
+        assert '[ "$probe_next" = "$probe_dir" ]' in content, (
+            f"hooks/{script} 缺收敛比较判断——与收敛保护配套的 break 条件缺失（v3.1.2）"
+        )
+    hooks_text = (PLUGIN_ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8")
+    assert "run-hook.cmd" not in hooks_text, (
+        "hooks.json 回潮为 run-hook.cmd 包装——.cmd → cmd.exe 一跳会导出 Windows 风格"
+        " PWD 且 cmd 解析 UTF-8 中文注释产生 stderr 乱码，必须 bash 直调脚本（v3.1.2）"
+    )
+    assert not (PLUGIN_ROOT / "hooks" / "run-hook.cmd").exists(), (
+        "hooks/run-hook.cmd 回潮——已改 bash 直调，polyglot 包装器不再被引用（v3.1.2）"
+    )
+    hooks = json.loads(hooks_text)
+    for entry_list in hooks.get("hooks", {}).values():
+        for entry in entry_list:
+            for hook in entry.get("hooks", []):
+                command = hook.get("command", "")
+                assert command.startswith('bash "${CLAUDE_PLUGIN_ROOT}/hooks/'), (
+                    f"hooks.json command 应为 bash 直调脚本（实际：{command}）"
+                    "——绕开 .cmd 一跳防止 PWD 风格漂移（v3.1.2）"
+                )
+
+
 def test_multi_feature_main_skill_anchors():
     """v2.8.0 多活跃需求防回潮：主技能必须含前台推导/--feature 硬条款/per-feature 解除锚点。"""
     content = (SKILLS_ROOT / "specpowers" / "SKILL.md").read_text(encoding="utf-8")

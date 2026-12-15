@@ -66,7 +66,7 @@
 ## 五、安全审核答复要点（两家通用，提前备好）
 
 - **零网络行为**：插件不含 MCP 服务器、不发起任何网络请求、不外传数据；纯本地 Markdown 指令 + Python 标准库（≥3.11，零第三方依赖）
-- **SessionStart hook 行为**（`hooks/hooks.json` → `run-hook.cmd check-deps`）：检测 `openspec` CLI 与 superpowers 插件是否安装（`command -v` + 本地插件缓存目录探测），结果以 JSON additionalContext 注入会话提示用户；**永远 exit 0，不阻断会话**；未通过信任审核时宿主自动跳过
+- **SessionStart hook 行为**（`hooks/hooks.json` → `bash check-deps` 直调）：检测 `openspec` CLI 与 superpowers 插件是否安装（`command -v` + 本地插件缓存目录探测），结果以 JSON additionalContext 注入会话提示用户；**永远 exit 0，不阻断会话**；未通过信任审核时宿主自动跳过
 - **确定性层能力边界**：仅本地文件读写（`.specpowers/`、`openspec/`、`docs/specpowers/`）、git 只读操作（diff/log/status）与文件锁；无删除仓库外文件、无修改 git 配置、无凭据访问
 - **来源可审计**：全部脚本在仓库内明文可查，MIT 协议
 

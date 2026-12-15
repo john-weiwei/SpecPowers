@@ -4,14 +4,14 @@
 
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Version](https://img.shields.io/badge/version-3.1.1-blue)]()
+[![Version](https://img.shields.io/badge/version-3.1.2-blue)]()
 
 SpecPowers 是一个通用 AI 编码 agent 插件。它不重写任何框架引擎，只编排 OpenSpec、superpowers 两套框架的原生能力，补上它们都没有的两条硬约束：
 
 - **结构一致性门禁** — AI 写代码不能"无中生有"建目录/加依赖
 - **实时卡转人工** — 遇到不确定性立刻暂停等人工判定，不静默跳过
 
-> 🧪 **质量保障**：433 个测试用例守护清单/文档/工件推导契约一致性（用例数与清单版本由测试自动校验同步）。
+> 🧪 **质量保障**：434 个测试用例守护清单/文档/工件推导契约一致性（用例数与清单版本由测试自动校验同步）。
 
 > 📖 **完整指南**：前置依赖详解、四条路径对比、架构、项目结构等完整内容见 [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md)。
 
@@ -66,12 +66,12 @@ codex plugin marketplace add john-weiwei/SpecPowers
 
 ```bash
 # 安装
-pip install git+https://github.com/john-weiwei/SpecPowers.git@v3.1.1
+pip install git+https://github.com/john-weiwei/SpecPowers.git@v3.1.2
 # 或本地开发：cd 进仓库目录后 pip install -e .
 
 # 验证
 specpowers --version
-# → SpecPowers CLI v3.1.1
+# → SpecPowers CLI v3.1.2
 
 # 在目标项目里初始化（自动检测 agent 类型）
 cd my-project
@@ -259,7 +259,7 @@ init ─▶ ready ─┬─ explore → propose → apply → archive → ready
 
 | 开销项 | 说明 |
 |--------|------|
-| SessionStart hook | 每次会话启动运行一次依赖检测（Python 子进程，通常亚秒级；Windows 经 run-hook.cmd 包装略有额外开销） |
+| SessionStart hook | 每次会话启动运行一次依赖检测（Python 子进程，通常亚秒级；hooks.json 以 bash 直调脚本，无中间包装进程） |
 | 上下文占用 | 技能列表常驻系统提示（v2.9.0 起 10 个技能 ≈ 每会话 ~270 token，description 已按 ≤25 词精简）；SKILL.md 正文按需加载；各阶段 prompts 契约仅在该阶段加载，不常驻对话。auto 模式全流程串行多阶段，token 开销显著高于单阶段使用 |
 | 门禁运行成本 | 结构门禁/修改范围比对 = 一次 git diff + 文本解析，毫秒级；真正的成本是**打回/转人工带来的返工轮次**——设计意图是"拦住比返工便宜"，小改动场景可能感到约束 |
 | 测试维护 | 清单/契约一致性用例随版本增长，对插件自身的改动自由度是约束，换取升级安全 |
@@ -341,11 +341,11 @@ codex plugin marketplace upgrade specpowers-marketplace
 ### pip 方式（Cursor / Copilot / Windsurf 等）
 
 ```bash
-pip install --upgrade git+https://github.com/john-weiwei/SpecPowers.git@v3.1.1
+pip install --upgrade git+https://github.com/john-weiwei/SpecPowers.git@v3.1.2
 
 # 验证
 specpowers --version
-# → SpecPowers CLI v3.1.1
+# → SpecPowers CLI v3.1.2
 
 # 已用 pip 初始化过的项目建议重装刷新技能与 AGENTS.md 引导段（v3.1.1 Claude Code 插件清单兼容性修复；v3.1.0 读写 token 降耗，apply 读取按执行模式分流）
 cd my-project
@@ -356,6 +356,7 @@ specpowers init --force
 
 | 版本 | 变更内容 |
 |------|---------|
+| v3.1.2 | **Windows hooks 死循环修复（UserPromptSubmit/SessionStart 60s 超时阻断）**：根因两处叠加——① 宿主经 `run-hook.cmd` → cmd.exe 一跳会把 `$PWD` 写成 Windows 风格（`E:/x/...`），hook 内「向上找 .git」循环以 `$PWD` 为起点，GNU dirname 对盘根 `"E:"` 返回自身永不收敛到 `/`；② 工作区非 git 仓库时循环无 `.git` 命中提前退出 → 空转直至宿主 60s 超时阻断。修复两者都做：hooks.json 改 **bash 直调**脚本（`bash "${CLAUDE_PLUGIN_ROOT}/hooks/<script>"`，绕开 .cmd → cmd.exe 一跳，顺带消除 cmd 解析 UTF-8 中文注释的 stderr 乱码），`session-sticky`/`check-deps` 上溯循环改 `probe_dir="$(pwd -P)"`（恒 POSIX 风格）+ dirname 收敛保护（`dirname` 不动即 break，异常路径兜底）；孤儿 `run-hook.cmd` 删除，检测逻辑与注入语义无变化；测试新增 Windows 死循环防回潮断言（pwd -P 起点/旧 `$PWD` 起点禁回潮/收敛保护/hooks.json bash 直调/包装器不得复活），用例数 433→434 |
 | v3.1.1 | **Claude Code 插件清单兼容性修复**：宿主清单 `.claude-plugin/plugin.json` 删除 `hooks` 字段（`hooks/hooks.json` 是默认自动发现的标准路径，manifest 再声明一次加载时报 Duplicate hooks file detected）、`skills` 路径补 `./` 前缀（Claude Code 严格校验要求路径以 `./` 开头，缺前缀直接拒绝安装）——仅影响 Claude Code 插件分发，pip 安装与 ZCode/Codex/WorkBuddy 端无感；测试新增 Claude 宿主清单严格校验防回潮断言，用例数 432→433 |
 | v3.1.0 | **读写 token 降耗（读侧只读必要内容 + 写侧只写必要内容 + 确定性层输出封顶）**：① apply 读取按「谁执行」分流——subagent 模式主会话只派发与校验，tasks.md 骨架读取（任务号/勾选/依赖/并行/检查点/修改范围，骨架失配回退全文），执行明细由新增确定性脚本 `scripts/task_brief.py` 直出 brief（切 `### Task N` 整段 + 顶部注释块，`--spec` 从 delta spec 确定性抽取场景原文附 brief 末尾，场景未命中降级提示不阻断，禁手工转写）；conductor/TDD/worktree 主会话亲自执行仍全文读（v2.11 质量硬边界保留）；② tasks.md「场景引用」瘦身为 Scenario 名列表（顿号分隔，禁抄 WHEN-THEN 原文——conductor 有 spec 全文兜底，subagent 由脚本附原文），写侧省任务数 × 场景长度的重复输出；③ proposal 迭代轮骨架两级读取 + Edit 化（与 spec/tasks 同构：Grep `^## \|^### 字段：`，字段卡片按需 Edit 替换/追加，字段未变不重输出数据流契约，迭代历史表 Edit 追加行，骨架失配降级全文）；④ explore 设计文档一次成型——数据流字段卡片与 capability frontmatter 引擎步骤 3 当场写全，收口从「覆盖写入同一文件」改 Edit 增量补正（决策摘要段替换/字段卡片追加，全文重写仅文档缺失损坏时），探索结论对话要点式（方案对比表 + 裁决项 + 路径，详细设计以落盘文档为准）；⑤ baseline.json 退出认知层必读——explore/apply 不再读全文，契约只留纪律声明（不新建顶层目录/不加新依赖类型），越界防护由 gate 确定性比对承担（脚本自行读 baseline.json 不占上下文）；⑥ archive constitution 证据核查改 Grep 段标题不读全文、合体后校验不读 baseline.json；⑦ 确定性层输出封顶：gate signals/out_of_scope/declared 超 20 条截断附 total 与 report 句柄、archive 未覆盖场景封顶 20 条 + 计数、resume-probe 活跃 >5 截断 + 后台汇总行（复用 sticky 截断模式）、status/auto-status/reconcile indent=2 → 紧凑单行 JSON；⑧ auto 汇总报告 ≤60 行封顶（无内容段落压缩为一行「无+原因」，超出指向落盘明细）；⑨ 测试新增 test_task_brief.py 14 用例（切段边界/已作废排除/名列表解析/场景抽取命中与降级/端到端/缺任务指引/标准库约束）+ test_builtin_skills 新增 TOKEN_SLIM_V31_ANCHORS 锚点组与防回潮断言（旧「WHEN-THEN 原文摘录」模板与 explore 收口覆盖语义不得回潮），既有 ITERATION_TOKEN_SLIM_ANCHORS apply 侧断言同步为按模式分流表述，用例数同步 430 |
 | v3.0.0 | **状态机退役：全量工件推导（state.json 删除 + iterate 删除 + reset 破坏性重定义）**：① `state.json` 退役——旧项目首次任意 facade 命令自动迁移（幂等）：features 有 change 目录的条目补齐 `.specpowers-meta.json`（design_doc/mode/execution_mode/last_touched/created_at），无目录孤儿条目丢弃并警告，fallback_count/last_archive_ref 迁 `.specpowers/runtime.json`，原文件改名 `state.json.bak` 留底（确认无误可人工删除），损坏留底 `state.json.corrupted-<时间戳>`；② 阶段/活跃/轮次/前台全部工件推导——活跃 = `openspec/changes/` 目录扫描，阶段 = `derive_stage` 工件形态判定（explore/propose/apply/fast），轮次 = design-round-N.md 与 tasks.md「## Round N」推导，前台 = meta `last_touched` 最大者；`facade status` 全推导（含 runtime 两键，无 schema 键）、`facade switch` = touch meta last_touched（写点从 state 迁 meta）、`facade reconcile` = 推导核对报告 + 旧 state 迁移兜底；③ `facade iterate` 删除——人工迭代轮 = 重入 `/specpowers-propose`（场景调整）或 `/specpowers-explore`（方案变更），由目录推导自动识别开轮，无需命令确认（spec 增量修订/tasks 分轮演进/design-round-N 简易设计文档语义不变；auto new-round 保留，仅落 auto_base.rounds）；④ `facade reset` 重定义为破坏性删除——删除 `openspec/changes/<slug>/` 整目录 + auto_base 分片（工件不保留，需留存走 archive），非 CI 必须 `--force` 确认、多活跃未指名拒绝、fallback_count/last_archive_ref 保留；`init --force` 同理删除全部活跃 change 目录；⑤ fast 自包含——`/specpowers-fast` 入口即建 change 目录 + meta(mode=fast) + checklist.md 骨架（agent 填充 3-5 条验收清单），apply fast 门禁按 meta.mode=fast；⑥ explore 收口建目录——`record-design-doc` 即建 change 目录 + meta 登记，v2.0.0「explore 不建 changes/ 目录」定位解除（三件套仍由 propose 一站式生成）；⑦ 回退额度——apply/fast 态重入 propose 消耗项目生命周期唯一 1 次额度，计次落 `.specpowers/runtime.json`；⑧ 契约同步（explore/fast 登记与自包含语义、SKILL.md 工件推导叙事、dispatcher 工件形态校验）+ 文档同步（README/GETTING-STARTED 升级须知、迁移三步表、iterate/reset 对照表），测试用例数同步 414 |

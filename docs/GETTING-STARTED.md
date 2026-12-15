@@ -7,7 +7,7 @@
 
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Version](https://img.shields.io/badge/version-3.1.1-blue)]()
+[![Version](https://img.shields.io/badge/version-3.1.2-blue)]()
 
 SpecPowers 是一个通用 AI 编码 agent 插件。它不重写任何框架引擎，只编排 OpenSpec、superpowers 两套框架的原生能力，补上它们都没有的两条硬约束：
 
@@ -48,12 +48,12 @@ codex plugin marketplace add john-weiwei/SpecPowers
 
 ```bash
 # 安装
-pip install git+https://github.com/john-weiwei/SpecPowers.git@v3.1.1
+pip install git+https://github.com/john-weiwei/SpecPowers.git@v3.1.2
 # 或本地开发：cd 进仓库目录后 pip install -e .
 
 # 验证
 specpowers --version
-# → SpecPowers CLI v3.1.1
+# → SpecPowers CLI v3.1.2
 
 # 在目标项目里初始化（自动检测 agent 类型）
 cd my-project
@@ -66,6 +66,10 @@ specpowers init --integration cursor   # 或指定：cursor/copilot/windsurf/cod
 ## 升级
 
 已安装旧版本的用户，按安装方式选择升级命令：
+
+### v3.1.2 修复须知（Windows hooks 死循环）
+
+v3.1.2 非破坏性（无需迁移）：修复 Windows 宿主经 `.cmd` 包装调用 hook 时 `$PWD` 被写成 Windows 风格（`E:/x/...`）、hook 内「向上找 .git」循环对盘根永不收敛，工作区非 git 仓库时空转直至宿主 60s 超时阻断 UserPromptSubmit/SessionStart 的问题（SpecPowers 2.4.0 起均受影响）。修复后 hooks.json 以 bash 直调脚本（绕开 .cmd → cmd.exe 一跳）+ 上溯循环 `pwd -P` 起点与 dirname 收敛保护；检测逻辑与注入语义无变化。老版本用户若遇每次发消息报 `Hook timed out after 60000ms`，升级本版即愈。
 
 ### v3.1.1 修复须知（Claude Code 插件清单兼容性）
 
@@ -153,11 +157,11 @@ codex plugin marketplace upgrade specpowers-marketplace
 ### pip 方式（Cursor / Copilot / Windsurf 等）
 
 ```bash
-pip install --upgrade git+https://github.com/john-weiwei/SpecPowers.git@v3.1.1
+pip install --upgrade git+https://github.com/john-weiwei/SpecPowers.git@v3.1.2
 
 # 验证
 specpowers --version
-# → SpecPowers CLI v3.1.1
+# → SpecPowers CLI v3.1.2
 
 # 已用 pip 初始化过的项目建议重装刷新技能与 AGENTS.md 引导段（技能清单已更新——v3.0.0 状态机推导化，reset 语义重定义）
 cd my-project
@@ -384,7 +388,7 @@ specpowers/
 │           │   ├── modules/     ← baseline_scanner / structure_gate / …
 │           │   └── adapters/    ← openspec
 │           └── bin/             ← shell 包装脚本（自动定位包）
-├── tests/                       ← 测试套件（433 用例，含 skills/specpowers-review 内置回归 24 用例）
+├── tests/                       ← 测试套件（434 用例，含 skills/specpowers-review 内置回归 24 用例）
 ```
 
 ---
