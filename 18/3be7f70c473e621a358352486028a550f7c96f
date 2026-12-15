@@ -1,0 +1,61 @@
+tests/test_builtin_skills.py
+  s_25b21070084c8b::t_c4de3ee68cebc3 680-722
+marketplace.json
+  s_25b21070084c8b::t_be2930ac888491 13
+plugins/specpowers/hooks/check-deps
+  s_25b21070084c8b::t_45eadb880d32f3 121-124,131-135
+docs/GETTING-STARTED.md
+  s_25b21070084c8b::t_3ec499db622979 51,56
+  s_25b21070084c8b::t_85ccf1b9871681 10
+  s_25b21070084c8b::t_73ff6aa50c8853 160,164
+  s_25b21070084c8b::t_146c743991c58c 391
+  s_25b21070084c8b::t_4de32703e2796e 70-73
+plugins/specpowers/hooks/session-sticky
+  s_25b21070084c8b::t_191ce077d5f629 35-38,45-49
+plugins/specpowers/.zcode-plugin/plugin.json
+  s_25b21070084c8b::t_be2930ac888491 3
+docs/marketplace-submission.md
+  s_25b21070084c8b::t_b333a5444e393b 69
+pyproject.toml
+  s_25b21070084c8b::t_be2930ac888491 3
+plugins/specpowers/hooks/hooks.json
+  s_25b21070084c8b::t_dada33e330d42e 9
+  s_25b21070084c8b::t_83f5884e3e2690 20
+plugins/specpowers/scripts/specpowers_cli/__init__.py
+  s_25b21070084c8b::t_be2930ac888491 3
+plugins/specpowers/.codebuddy-plugin/plugin.json
+  s_25b21070084c8b::t_be2930ac888491 3
+README.md
+  s_25b21070084c8b::t_3b120f2a0cc4e0 7,69,74,344,348
+  s_25b21070084c8b::t_c33d280ee0b3b5 14
+  s_25b21070084c8b::t_b225552ac201e6 359
+  s_25b21070084c8b::t_5ddf024715576c 262
+plugins/specpowers/.claude-plugin/plugin.json
+  s_25b21070084c8b::t_be2930ac888491 3
+.codebuddy-plugin/marketplace.json
+  s_25b21070084c8b::t_a686d1a28e14bd 16
+.claude-plugin/marketplace.json
+  s_25b21070084c8b::t_a686d1a28e14bd 13
+plugins/specpowers/.codex-plugin/plugin.json
+  s_25b21070084c8b::t_be2930ac888491 3
+plugins/specpowers/skills/specpowers/SKILL.md
+  s_25b21070084c8b::t_be2930ac888491 4
+plugins/specpowers/plugin.json
+  s_25b21070084c8b::t_be2930ac888491 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "183be7f70c473e621a358352486028a550f7c96f",
+  "prompts": {},
+  "sessions": {
+    "s_25b21070084c8b": {
+      "agent_id": {
+        "tool": "zcode",
+        "id": "sess_467aa4c3-6cb0-4c26-862d-071ac43b0de7",
+        "model": "account:bigmodel-individual-coding-plan/GLM-5.3-Flash"
+      },
+      "human_author": "张威威(005819) <zhangweiwei@fcbox.com>"
+    }
+  }
+}
